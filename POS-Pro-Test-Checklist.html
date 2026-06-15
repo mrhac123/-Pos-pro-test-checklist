@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>POS Pro — Bug-Test Checklist</title>
+<style>
+  :root{ --ink:#1a1a2e; --muted:#5b5b77; --line:#d9d9e3; --accent:#5b50e6; --focus:#b45309; --focusbg:#fef3c7; }
+  *{ box-sizing:border-box; }
+  body{ font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--ink);
+        max-width:820px; margin:0 auto; padding:32px 28px 60px; line-height:1.5; }
+  header{ border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:8px; }
+  h1{ font-size:23px; margin:0 0 4px; letter-spacing:-0.01em; }
+  .sub{ color:var(--muted); font-size:13px; }
+  .meta{ display:flex; gap:24px; flex-wrap:wrap; margin:14px 0 4px; font-size:13px; color:var(--muted); }
+  .meta b{ color:var(--ink); font-weight:600; }
+  .meta .fill{ display:inline-block; min-width:120px; border-bottom:1px solid var(--line); }
+  .howto{ background:#f4f4fb; border:1px solid var(--line); border-radius:8px; padding:10px 14px;
+          font-size:12.5px; color:var(--muted); margin:14px 0 22px; }
+  .howto b{ color:var(--ink); }
+  .legend-focus{ background:var(--focusbg); color:var(--focus); font-weight:700; padding:1px 6px; border-radius:4px; font-size:11px; }
+  h2{ font-size:14px; text-transform:uppercase; letter-spacing:0.06em; margin:26px 0 8px;
+      padding-bottom:5px; border-bottom:1px solid var(--line); }
+  h2 .n{ color:var(--accent); }
+  ul{ list-style:none; margin:0; padding:0; }
+  li{ display:flex; gap:11px; align-items:flex-start; padding:7px 0; border-bottom:1px dotted var(--line); break-inside:avoid; }
+  li:last-child{ border-bottom:none; }
+  input[type=checkbox]{ width:17px; height:17px; margin-top:2px; flex:0 0 auto; accent-color:var(--accent); }
+  .txt{ flex:1; }
+  .do{ font-weight:600; font-size:14px; }
+  .exp{ font-size:12.5px; color:var(--muted); }
+  .exp::before{ content:"Expect: "; font-weight:600; color:var(--ink); }
+  li.focus{ background:var(--focusbg); border-radius:6px; padding:8px 10px; border-bottom:none; margin:3px 0; }
+  li.focus .do::after{ content:" ★ just-fixed — test hard"; color:var(--focus); font-weight:700; font-size:11px; }
+  .printbtn{ position:fixed; top:16px; right:16px; background:var(--accent); color:#fff; border:none;
+             padding:9px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .notes{ margin-top:30px; }
+  .notes .line{ height:26px; border-bottom:1px solid var(--line); }
+  footer{ margin-top:36px; font-size:11px; color:var(--muted); text-align:center; border-top:1px solid var(--line); padding-top:12px; }
+  @media print{
+    .printbtn{ display:none; }
+    body{ padding:0; max-width:100%; font-size:12px; }
+    li.focus{ background:none; border:1px solid var(--focus); }
+    h2{ break-after:avoid; }
+    a{ color:inherit; text-decoration:none; }
+  }
+</style>
+</head>
+<body>
+<button class="printbtn" onclick="window.print()">Print</button>
+
+<header>
+  <h1>POS Pro — Bug-Test Checklist</h1>
+  <div class="sub">Go through each item, do the action, confirm what you see. Tick it if it works; circle it if it's wrong.</div>
+</header>
+
+<div class="meta">
+  <span><b>Tester:</b> <span class="fill"></span></span>
+  <span><b>Date:</b> <span class="fill"></span></span>
+  <span><b>Build / deploy:</b> <span class="fill"></span></span>
+</div>
+
+<div class="howto">
+  Test on a <b>non-default shop</b> wherever possible (the founder/<b>default</b> shop behaves differently — it never locks and is the one all old data lives in). Keep the browser <b>console open</b> (F12 → Console) the whole time; a red error there is a bug even if the screen looks fine. Items marked <span class="legend-focus">★ just-fixed</span> are the ones we recently changed — test those the hardest.
+</div>
+
+<h2><span class="n">A.</span> Login &amp; accounts</h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Log in with correct username/email + password</div><div class="exp">enters the app, lands on dashboard</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Log in with wrong password</div><div class="exp">shows "Invalid credentials", does not log in</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Sign up a new shop (shop name + email + password)</div><div class="exp">account created, logged in automatically, "30-day free trial" message</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Sign up with an email that already exists</div><div class="exp">clear error, no account created</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Sign up with a password under 6 characters</div><div class="exp">blocked with "at least 6 characters"</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Toggle "Create an account" ↔ "Sign in" links</div><div class="exp">switches between the two forms cleanly</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Refresh the page while logged in</div><div class="exp">stays logged in, no red console error (this was the crash)</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Log out</div><div class="exp">returns to login screen</div></div></li>
+</ul>
+
+<h2><span class="n">B.</span> Shop separation (data isolation)</h2>
+<ul>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">In Shop B, create a staff member, then open Staff list</div><div class="exp">the new staff appears in Shop B's list</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Log in as that Shop B staff and open Products</div><div class="exp">sees only Shop B products — NOT the main shop's products</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Compare Shop A vs Shop B: products, customers, sales, staff</div><div class="exp">neither shop can see the other's data</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Use the same barcode in two different shops</div><div class="exp">allowed, no clash</div></div></li>
+</ul>
+
+<h2><span class="n">C.</span> Products &amp; inventory</h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Add a product manually</div><div class="exp">saves, shows in inventory</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">📷 AI Scan a product label photo</div><div class="exp">fills the form; uncertain fields flagged orange; expiry/batch/MRP left blank if unsure</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">AI-scanned product before approval</div><div class="exp">does NOT go live until you approve it</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Save a product to Draft, then open the Drafts filter</div><div class="exp">draft appears there, not in live stock</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Edit an existing product</div><div class="exp">changes save and show</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">🧪 Batches button on a product</div><div class="exp">lists lots: expiry colours (red=expired, orange=≤30 days), qty, supplier</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Adjust or remove a batch lot</div><div class="exp">product quantity updates</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Search by name, brand, generic, company, strength</div><div class="exp">finds the right products</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Low-stock and expiry alerts</div><div class="exp">show for the right products</div></div></li>
+</ul>
+
+<h2><span class="n">D.</span> Selling (POS)</h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Add to cart by camera barcode scan</div><div class="exp">correct item added</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Add to cart by search / tapping a product</div><div class="exp">correct item added</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Change quantity with + / −</div><div class="exp">totals recalculate</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Apply a discount</div><div class="exp">total updates; cannot go negative</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Try to sell more than available stock</div><div class="exp">blocked / validated</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Pay by Cash (enter cash received)</div><div class="exp">shows correct change, completes</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Pay by Card</div><div class="exp">completes</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Pay by QR</div><div class="exp">completes</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Split payment (cash + card/QR)</div><div class="exp">amounts add to total, completes</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Credit (Khata) sale — pick customer, enter paid-now</div><div class="exp">saves; unpaid amount added to that customer's balance</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">FEFO check: sell an item with multiple batches</div><div class="exp">draws from the earliest-expiry batch first</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Receipt prints (allow pop-ups)</div><div class="exp">Nepali VAT invoice (कर बीजक): PAN, BS date, amount in words</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">After a sale</div><div class="exp">cart clears, ready for next sale</div></div></li>
+</ul>
+
+<h2><span class="n">E.</span> Transactions &amp; void</h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Transactions page</div><div class="exp">lists recent sales</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Reprint an old receipt (🧾)</div><div class="exp">opens the correct receipt</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Void a sale</div><div class="exp">stock goes back; sale marked voided</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Void a credit (khata) sale</div><div class="exp">customer's balance is reduced too</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Try to void the same sale twice</div><div class="exp">second attempt rejected — stock/credit not changed twice</div></div></li>
+</ul>
+
+<h2><span class="n">F.</span> Money, cash drawer &amp; credit</h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Dashboard cards: Total Sales Today, Cash in Hand, Credit Outstanding</div><div class="exp">numbers look right</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Make a credit sale, then check Cash in Hand</div><div class="exp">only the paid-now part adds to cash; rest goes to Credit Outstanding</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Customer Khata → Record Payment</div><div class="exp">balance drops; cash payment enters the drawer</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Cash drawer (admin): Set Opening Float, Payout, Adjust</div><div class="exp">Cash in Hand updates correctly</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Log in as a cashier and look for cash-drawer buttons</div><div class="exp">cashier cannot access them (admin only)</div></div></li>
+</ul>
+
+<h2><span class="n">G.</span> Suppliers, stock-in &amp; distributors</h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Stock In: supplier + invoice + product lines (batch, expiry, qty, cost, MRP), partial pay</div><div class="exp">stock and batches update; rest becomes credit owed</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Supplier ledger → Pay a bill</div><div class="exp">balance due reduces</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Distributor (B2B) sale, then Record Payment</div><div class="exp">credit and ledger update correctly</div></div></li>
+</ul>
+
+<h2><span class="n">H.</span> Subscription &amp; activation</h2>
+<ul>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">A non-default shop whose trial/subscription has ended</div><div class="exp">app locks with the activation-key screen</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Enter a valid activation key on the lock screen</div><div class="exp">unlocks; days added on top of any time left</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Enter an invalid or already-used key</div><div class="exp">clear error, stays locked</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">A shop with ≤ 7 days left</div><div class="exp">shows the "ends in N days" banner; "Enter key" opens activation</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">The default (founder) shop</div><div class="exp">never locks, no matter the dates</div></div></li>
+</ul>
+
+<h2><span class="n">I.</span> Super-admin control room <span style="font-weight:400;text-transform:none;color:var(--muted);font-size:12px;">(/superadmin.html)</span></h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Open /superadmin.html and log in with SUPERADMIN_PASSWORD</div><div class="exp">enters the control room</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Wrong super-admin password</div><div class="exp">rejected</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Shop list</div><div class="exp">every shop shows status + days-left runway bar</div></div></li>
+  <li class="focus"><input type="checkbox"><div class="txt"><div class="do">Generate an activation key (days + note)</div><div class="exp">key shown; Copy works; appears in key list</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Suspend a shop</div><div class="exp">that shop is locked out immediately</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Un-suspend the shop</div><div class="exp">access restored</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Extend a shop by N days</div><div class="exp">its expiry date moves out</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Search / filter shops (All / Active / Expiring / Locked)</div><div class="exp">list filters correctly</div></div></li>
+</ul>
+
+<h2><span class="n">J.</span> Reports, staff &amp; screens</h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Reports: sales by date, top products</div><div class="exp">numbers match what you sold</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Export report to Excel / PDF</div><div class="exp">file downloads, no "401 / unauthorized" error</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Alerts page</div><div class="exp">flags many voids, failed logins, big discounts</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Customer Display on a second screen</div><div class="exp">shows live cart, QR, then thank-you</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Staff: create, edit, set role (admin/manager/cashier) and PIN</div><div class="exp">saves; roles limit access correctly</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Open on a phone (mobile)</div><div class="exp">hamburger menu works; cart slides up from bottom</div></div></li>
+</ul>
+
+<h2><span class="n">K.</span> Catch-all</h2>
+<ul>
+  <li><input type="checkbox"><div class="txt"><div class="do">Browser console (F12) after going through everything</div><div class="exp">no red errors anywhere</div></div></li>
+  <li><input type="checkbox"><div class="txt"><div class="do">Currency shows रू and VAT is 13% on taxed items</div><div class="exp">correct formatting and tax</div></div></li>
+</ul>
+
+<div class="notes">
+  <h2><span class="n">L.</span> Bugs found (write here)</h2>
+  <div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>
+</div>
+
+<footer>POS Pro QA checklist — copy a fresh one for each test round. Items marked ★ are recent fixes; verify them first.</footer>
+</body>
+</html>
